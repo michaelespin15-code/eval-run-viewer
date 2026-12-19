@@ -369,7 +369,25 @@ tbody th {
 }
 
 .detail {
+  display: block;
+  margin-left: 4.5em;
   color: var(--muted);
+}
+
+p.detail {
+  margin-left: 0;
+}
+
+summary {
+  cursor: pointer;
+  min-height: 28px;
+  padding: 2px 0;
+  font-weight: 600;
+}
+
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 @media (max-width: 760px) {

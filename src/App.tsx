@@ -146,7 +146,15 @@ function Viewer({ index, specs, loadText, dataDir }: ViewerProps) {
       <main>
         <section aria-labelledby="runs-heading">
           <h2 id="runs-heading">Runs to compare</h2>
-          <RunPicker a={view.a} b={view.b} listings={listings} onPick={onPick} onFile={onFile} />
+          {view.caseId !== null ? (
+            <p>
+              A: {labelOf(view.a)}. B: {labelOf(view.b)}.
+            </p>
+          ) : null}
+          <details open={view.caseId === null || fileProblem !== ''} key={view.caseId === null ? 'list' : 'case'}>
+            <summary>Choose other runs</summary>
+            <RunPicker a={view.a} b={view.b} listings={listings} onPick={onPick} onFile={onFile} />
+          </details>
           {fileProblem !== '' ? <p role="alert" className="problem">{fileProblem}</p> : null}
           {unknownRuns.length > 0 ? (
             <p role="status" className="problem">
