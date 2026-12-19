@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "booking-agent",
-    "branch": "evals",
+    "branch": "main",
     "commit": "f06c4a4"
   },
   "cases": "cases.jsonl",

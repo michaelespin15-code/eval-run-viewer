@@ -11,8 +11,8 @@ as a conversation, with the tool calls and each failed check in words.
 ![Run A and run B for one case, side by side](docs/screenshot.png)
 
 The runs are real saved results of an agent that used gpt-4o-mini, with three
-repeats per case. Everyone in them is invented. They were copied from the
-`evals` branch of my booking-agent project (commit f06c4a4).
+repeats per case. Everyone in them is invented. They were copied from
+[booking-agent](https://github.com/michaelespin15-code/booking-agent), commit f06c4a4.
 
 ## Run it
 
