@@ -16,15 +16,14 @@ repeats per case. Everyone in them is invented. They were copied from the
 
 ## Run it
 
-You need Node 22. There is no server, no key and no network call at run time.
+You need Node 22. There is no backend and no key. Open it through a
+static server, not as a file from disk, because it loads its own data files.
 
     npm ci
     npm run dev        # http://127.0.0.1:5173
     npm test           # unit and component tests
     npm run build      # static site in dist/, serve it with any static host
     npm run preview    # http://127.0.0.1:4173
-
-Other commands: `npm run typecheck`, `npm run lint`.
 
 To refresh the data from a booking-agent checkout:
 `npm run data -- <path to booking-agent>`.
@@ -50,8 +49,7 @@ To refresh the data from a booking-agent checkout:
   forward work.
 
 You can also open your own `results.json` as run A or run B. The file is checked
-first. If something is wrong, the page says which field and what it found, for
-example `cases[0].runs[0].passed should be true or false but is the text "yes"`.
+first, and if something is wrong the page says which field and what it found.
 
 The saved runs include one agent run twice with nothing changed. On the 24 cases
 both cover, two are one run apart and none is called better or worse. That is
@@ -66,8 +64,6 @@ one pair of runs, so it supports the rule and does not prove it.
 - The caller's lines come from the current case file. If a case was edited after
   an old run, the old run would show the new wording.
 - A file opened from your computer is not saved and cannot be put in a link.
-- The page fetches its data files, so open it through a static server, not as a
-  file from disk.
 
 ## Code
 
