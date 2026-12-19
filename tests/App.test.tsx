@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../src/App'
@@ -25,8 +26,27 @@ describe('the main flow', () => {
     await openApp()
     expect(screen.getByRole('combobox', { name: 'Run A' })).toHaveDisplayValue('Before the fixes')
     expect(screen.getByRole('combobox', { name: 'Run B' })).toHaveDisplayValue('After the fixes')
-    expect(screen.getByText(/Each run on its own: A passed 85 of 93 \(91%\) runs, B passed 105 of 108 \(97%\) runs/)).toBeInTheDocument()
+    expect(screen.getByText(/Counting every case in each file: A passed 85 of 93 \(91%\), B passed 105 of 108 \(97%\)/)).toBeInTheDocument()
     expect(screen.getByText(/On the 31 cases in both runs: A passed 85 of 93 \(91%\), B passed 90 of 93 \(97%\)/)).toBeInTheDocument()
+  })
+
+  it('names the changed cases in the summary, with a link to each', async () => {
+    const user = await openApp()
+    const moved = within(screen.getByRole('list', { name: 'Cases that changed' }))
+    expect(moved.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'book_consult_new_person: better, from 0 of 3 to 3 of 3',
+      'book_existing_filling_friday: better, from 0 of 3 to 3 of 3',
+      'rule_double_booking: one run apart, from 1 of 3 to 0 of 3',
+    ])
+    await user.click(moved.getByRole('link', { name: 'book_consult_new_person' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'book_consult_new_person' })).toBeInTheDocument()
+  })
+
+  it('says what changed between the two runs, and warns that the test changed too', async () => {
+    await openApp()
+    expect(
+      screen.getByText(/Changed between A and B: the tool descriptions, the booking rules and tool code, the case file, the graders\. The test itself changed too/),
+    ).toBeInTheDocument()
   })
 
   it('lists changed cases first with a word for each change', async () => {
@@ -45,7 +65,7 @@ describe('the main flow', () => {
 
   it('opens a case, shows the conversation and the failed check in words, and Back returns', async () => {
     const user = await openApp()
-    await user.click(screen.getByRole('link', { name: 'rule_double_booking' }))
+    await user.click(within(screen.getByRole('table', { name: /Cases in both runs/ })).getByRole('link', { name: 'rule_double_booking' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'rule_double_booking' })).toHaveFocus()
     expect(screen.getByText(/Why this case exists/)).toBeInTheDocument()
     expect(screen.getAllByText('Caller').length).toBeGreaterThan(0)

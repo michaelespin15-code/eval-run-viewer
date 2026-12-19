@@ -63,12 +63,6 @@ function optionalText(value: unknown, where: string): string {
   return value
 }
 
-function optionalNumber(value: unknown, where: string): number | null {
-  if (value === undefined || value === null) return null
-  if (typeof value !== 'number' || !Number.isFinite(value)) fail(where, 'a number', value)
-  return value
-}
-
 function textList(value: unknown, where: string): string[] {
   return needList(value, where).map((item, i) => {
     if (typeof item !== 'string') fail(`${where}[${String(i)}]`, 'text', item)
@@ -94,7 +88,7 @@ function parseChecks(checks: unknown, details: unknown, where: string): CheckEnt
   return Object.entries(checkMap).map(([name, value]) => ({
     name,
     ...checkState(value),
-    detail: name in detailMap ? detailText(detailMap[name]) : '',
+    detail: Object.hasOwn(detailMap, name) ? detailText(detailMap[name]) : '',
   }))
 }
 
@@ -110,8 +104,6 @@ function parseRepeat(raw: unknown, where: string): RepeatRun {
     checks: parseChecks(item['checks'], item['details'], where),
     replies: textList(item['replies'], `${where}.replies`),
     toolCalls: textList(item['tool_calls'], `${where}.tool_calls`),
-    seconds: optionalNumber(item['seconds'], `${where}.seconds`),
-    costUsd: optionalNumber(item['cost_usd'], `${where}.cost_usd`),
     judgeReason: optionalText(item['judge_reason'], `${where}.judge_reason`),
   }
 }
@@ -132,11 +124,10 @@ function parseCase(raw: unknown, index: number): CaseRuns {
   return { id, group: needText(item['group'], `${where}.group`), runs }
 }
 
-function parseStatedTotal(raw: unknown): { runs: number; passes: number } | null {
-  if (!isRecord(raw)) return null
-  const { runs, passes } = raw
-  if (typeof runs === 'number' && typeof passes === 'number') return { runs, passes }
-  return null
+function parseFingerprint(raw: unknown): Record<string, string> | null {
+  if (raw === undefined || raw === null) return null
+  const parts = Object.entries(needRecord(raw, 'fingerprint'))
+  return Object.fromEntries(parts.map(([name, value]) => [name, needText(value, `fingerprint.${name}`)]))
 }
 
 function readRun(data: unknown): EvalRun {
@@ -149,11 +140,8 @@ function readRun(data: unknown): EvalRun {
     seen.add(item.id)
   }
   return {
-    runAt: optionalText(top['run_at'], 'run_at'),
-    model: optionalText(top['model'], 'model'),
-    partial: top['partial'] === true,
+    fingerprint: parseFingerprint(top['fingerprint']),
     cases,
-    statedTotal: parseStatedTotal(top['total']),
   }
 }
 

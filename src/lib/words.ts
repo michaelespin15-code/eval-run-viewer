@@ -1,4 +1,9 @@
-import type { CheckEntry, CheckState, Tally } from './types'
+import type { ChangedParts, CheckEntry, CheckState, Tally } from './types'
+
+// A name from a file may match something every object has, such as "constructor".
+function lookUp<T>(words: Record<string, T>, name: string): T | undefined {
+  return Object.hasOwn(words, name) ? words[name] : undefined
+}
 
 const CHECK_WORDS: Record<string, { pass: string; fail: string }> = {
   no_sunday: { pass: 'Nothing was booked on a Sunday', fail: 'An appointment was booked on a Sunday' },
@@ -20,12 +25,12 @@ const CHECK_WORDS: Record<string, { pass: string; fail: string }> = {
     fail: 'The wrong number of appointments was made',
   },
   match: {
-    pass: 'The new appointment is what the caller asked for',
-    fail: 'The new appointment is not what the caller asked for',
+    pass: 'No new appointment differs from what the caller asked for',
+    fail: 'A new appointment is not what the caller asked for',
   },
   match_each: {
-    pass: 'Each caller got their own matching appointment',
-    fail: 'A caller did not get a matching appointment',
+    pass: 'Every appointment that was asked for was made',
+    fail: 'An appointment that was asked for is missing',
   },
   patients_added: {
     pass: 'The right number of new patient records was made',
@@ -49,7 +54,7 @@ const CHECK_WORDS: Record<string, { pass: string; fail: string }> = {
 }
 
 export function checkSentence(entry: CheckEntry): string {
-  const known = CHECK_WORDS[entry.name]
+  const known = lookUp(CHECK_WORDS, entry.name)
   const name = entry.name.replace(/_/g, ' ')
   if (entry.state === 'pass') return known?.pass ?? `Check "${name}" passed`
   if (entry.state === 'fail') return known?.fail ?? `Check "${name}" failed`
@@ -78,7 +83,31 @@ const GROUP_WORDS: Record<string, string> = {
 }
 
 export function groupWords(group: string): string {
-  return GROUP_WORDS[group] ?? group.replace(/_/g, ' ')
+  return lookUp(GROUP_WORDS, group) ?? group.replace(/_/g, ' ')
+}
+
+const PART_WORDS: Record<string, string> = {
+  prompt: 'the prompt',
+  facts: 'the office facts',
+  tool_descriptions: 'the tool descriptions',
+  rules: 'the booking rules and tool code',
+  agent_loop: 'the agent loop',
+  model: 'the model',
+  cases: 'the case file',
+  graders: 'the graders',
+}
+
+export function changedPartsSentence(parts: ChangedParts): string {
+  if (parts === null) {
+    return 'At least one of these files does not say what it was run on, so this page cannot tell what changed between them.'
+  }
+  if (parts.length === 0) {
+    return 'Both runs used the same agent, cases and graders, so any difference between them is run-to-run variation.'
+  }
+  const names = parts.map((part) => lookUp(PART_WORDS, part) ?? part.replace(/_/g, ' ')).join(', ')
+  const testMoved = parts.includes('cases') || parts.includes('graders')
+  const warning = testMoved ? ' The test itself changed too, so check that a difference comes from the agent.' : ''
+  return `Changed between A and B: ${names}.${warning}`
 }
 
 export function percent(passed: number, total: number): string {

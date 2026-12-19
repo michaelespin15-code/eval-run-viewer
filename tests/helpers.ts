@@ -41,18 +41,13 @@ export function repeatOf(repeat: number, passed: boolean, status = 'finished'): 
     checks: [],
     replies: [],
     toolCalls: [],
-    seconds: null,
-    costUsd: null,
     judgeReason: '',
   }
 }
 
 export function runOf(cases: Record<string, boolean[]>, group = 'booking_succeeds'): EvalRun {
   return {
-    runAt: '',
-    model: 'test',
-    partial: false,
-    statedTotal: null,
+    fingerprint: null,
     cases: Object.entries(cases).map(([id, results]) => ({
       id,
       group,

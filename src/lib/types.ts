@@ -18,8 +18,6 @@ export interface RepeatRun {
   checks: CheckEntry[]
   replies: string[]
   toolCalls: string[]
-  seconds: number | null
-  costUsd: number | null
   judgeReason: string
 }
 
@@ -30,12 +28,9 @@ export interface CaseRuns {
 }
 
 export interface EvalRun {
-  runAt: string
-  model: string
-  partial: boolean
+  // Hashes the runner saved of each part a result depends on, if it did.
+  fingerprint: Record<string, string> | null
   cases: CaseRuns[]
-  // The totals the file wrote about itself, when it has them.
-  statedTotal: { runs: number; passes: number } | null
 }
 
 export interface CaseSpec {
@@ -96,6 +91,9 @@ export interface Comparison {
   groups: GroupRow[]
   changes: Record<ChangeLabel, number>
 }
+
+// null means one of the files does not say what it was run on.
+export type ChangedParts = string[] | null
 
 export type FilterName = 'all' | 'changed' | 'failing'
 

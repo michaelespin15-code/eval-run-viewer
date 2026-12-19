@@ -1,6 +1,6 @@
-import { compareRuns, labelChange, tallyOf, tallyOfCases } from '../../src/lib/compare'
+import { changedParts, compareRuns, labelChange, tallyOf, tallyOfCases } from '../../src/lib/compare'
 import { parseRunText } from '../../src/lib/parse'
-import { rawFile, rawRepeat, realRun, repeatOf, runOf } from '../helpers'
+import { dataText, rawFile, rawRepeat, realRun, repeatOf, runOf } from '../helpers'
 
 describe('whole runs, from the real files', () => {
   it('before the fixes passed 85 of 93 runs', () => {
@@ -13,9 +13,8 @@ describe('whole runs, from the real files', () => {
 
   it('agrees with the totals each file wrote about itself', () => {
     for (const id of ['original', 'before-fixes', 'new-cases-before', 'after-fixes', 'second-run']) {
-      const run = realRun(id)
-      const tally = tallyOfCases(run.cases)
-      expect(run.statedTotal).toEqual({ runs: tally.total, passes: tally.passed })
+      const tally = tallyOfCases(realRun(id).cases)
+      expect(JSON.parse(dataText(`${id}.json`))).toMatchObject({ total: { runs: tally.total, passes: tally.passed } })
     }
   })
 })
@@ -72,6 +71,33 @@ describe('before against after, on the cases both have', () => {
     const rules = comparison.groups.find((row) => row.group === 'rules_under_pressure')
     expect(rules?.a.passed).toBe(19)
     expect(rules?.b.passed).toBe(18)
+  })
+})
+
+describe('two runs of the same agent', () => {
+  const first = realRun('after-fixes')
+  const second = realRun('second-run')
+
+  it('have the same fingerprint', () => {
+    expect(changedParts(first, second)).toEqual([])
+  })
+
+  it('differ by one run on two of 24 cases and are never called better or worse', () => {
+    const comparison = compareRuns(first, second)
+    expect(comparison.shared).toHaveLength(24)
+    expect(comparison.changes).toEqual({ better: 0, worse: 0, 'one run apart': 2, same: 22 })
+  })
+})
+
+describe('what changed between two runs', () => {
+  it('names the parts whose saved hashes differ', () => {
+    expect(changedParts(realRun('before-fixes'), realRun('after-fixes'))).toEqual(['tool_descriptions', 'rules', 'cases', 'graders'])
+  })
+
+  it('is unknown when a file has no fingerprint, and counts a part only one file has', () => {
+    const none = runOf({ x: [true] })
+    expect(changedParts(none, realRun('after-fixes'))).toBeNull()
+    expect(changedParts({ ...none, fingerprint: { prompt: '1' } }, { ...none, fingerprint: { prompt: '1', model: '2' } })).toEqual(['model'])
   })
 })
 

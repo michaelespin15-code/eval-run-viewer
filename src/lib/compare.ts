@@ -1,4 +1,4 @@
-import type { CaseComparison, CaseRuns, ChangeLabel, Comparison, EvalRun, GroupRow, RepeatRun, Tally } from './types'
+import type { CaseComparison, CaseRuns, ChangedParts, ChangeLabel, Comparison, EvalRun, GroupRow, RepeatRun, Tally } from './types'
 
 export function tallyOf(runs: RepeatRun[]): Tally {
   return {
@@ -63,6 +63,14 @@ function groupRows(shared: CaseComparison[]): GroupRow[] {
       b: addTallies(inGroup.map((item) => item.tallyB)),
     }
   })
+}
+
+// Which parts (prompt, rules, cases, graders and so on) differ between two runs.
+export function changedParts(runA: EvalRun, runB: EvalRun): ChangedParts {
+  const a = runA.fingerprint
+  const b = runB.fingerprint
+  if (!a || !b) return null
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name])
 }
 
 export function compareRuns(runA: EvalRun, runB: EvalRun): Comparison {

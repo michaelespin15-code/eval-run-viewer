@@ -68,6 +68,18 @@ describe('a bad results file', () => {
   })
 })
 
+describe('the fingerprint', () => {
+  it('may be missing, but not garbled', () => {
+    const cases = [{ id: 'x', group: 'g', runs: [rawRepeat()] }]
+    const without = parseRun({ cases })
+    expect(without.ok && without.value.fingerprint).toBeNull()
+    expect(parseRun({ cases, fingerprint: { prompt: 5 } })).toEqual({
+      ok: false,
+      error: 'fingerprint.prompt should be some text but is the number 5.',
+    })
+  })
+})
+
 describe('odd check values', () => {
   it('reads null as not run and a string as unclear, and never as a pass', () => {
     const result = parseRunText(rawFile(rawRepeat({ checks: { a: null, b: 'maybe', c: true, d: false }, passed: false })))

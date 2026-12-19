@@ -194,7 +194,7 @@ function Viewer({ index, specs, loadText, dataDir }: ViewerProps) {
     const onlyB = comparison.onlyB.filter((item) => keepSingle(item, filter) && matchesSearch(textOf(item.id), search))
     return (
       <>
-        <Summary comparison={comparison} runA={entryA.run} runB={entryB.run} labelA={labelA} labelB={labelB} />
+        <Summary comparison={comparison} runA={entryA.run} runB={entryB.run} labelA={labelA} labelB={labelB} view={view} />
         <section aria-labelledby="cases-heading">
           <h2 id="cases-heading">Cases</h2>
           <div className="controls">
